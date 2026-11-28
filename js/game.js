@@ -9,7 +9,8 @@
   'use strict';
 
   var TAU = Math.PI * 2;
-  var LOOK = Math.PI * 1.3;     // 플레이어 앞쪽으로 미리 생성해 두는 각도
+  var LOOK = Math.PI * 1.0;     // 플레이어 앞쪽으로 미리 생성해 두는 각도
+  var MAX_AHEAD = Math.PI * 1.8; // 이보다 앞에는 절대 만들지 않음 (한 바퀴 돌아 겹쳐 보이는 것 방지)
   var LEVEL_EVERY = 15;         // 레벨업에 필요한 회피 수
   var MAX_COMBO = 9;
   var COLORS = {
@@ -106,6 +107,7 @@
     function hazard(ring, hw) {
       var gap = (s.lastRing === -1 || s.lastRing === ring) ? 0.12 : minSwitchGap();
       var start = Math.max(s.cursor, s.lastEnd + gap);
+      if (start + hw * 2 > s.P + MAX_AHEAD) { s.full = true; return null; }
       var item = { type: 'hazard', ring: ring, s: start, e: start + hw * 2, born: clock, done: false, fade: 1 };
       s.items.push(item);
       s.lastEnd = s.cursor = item.e;
@@ -118,6 +120,7 @@
       var needSwitch = s.lastRing === ring;   // 직전 장애물과 같은 궤도면 되돌아가야 함
       var lead = needSwitch ? Math.max(clr, minSwitchGap() - ext(ring)) : clr;
       var u = Math.max(s.cursor, s.lastEnd) + lead + rnd(0, 0.12);
+      if (u + clr > s.P + MAX_AHEAD) { s.full = true; return; }
       s.items.push({ type: 'orb', ring: ring, u: u, born: clock, done: false, fade: 1 });
       // 오브는 선택 사항 → 플레이어가 어느 궤도에 있든 다음 장애물까지 전환 여유를 준다
       s.lastEnd = s.cursor = u + clr;
@@ -134,26 +137,29 @@
         // 지그재그
         ring = randRing();
         n = 2 + Math.floor(Math.random() * (2 + d * 2));
-        for (k = 0; k < n; k++) { hazard(ring, rnd(0.15, 0.23)); ring = 1 - ring; }
-        if (Math.random() < 0.5) placeOrb(randRing());
+        for (k = 0; k < n && !s.full; k++) { hazard(ring, rnd(0.15, 0.23)); ring = 1 - ring; }
+        if (!s.full && Math.random() < 0.75) placeOrb(randRing());
       } else if (d > 0.22 && r < 0.45) {
         // 긴 벽 → 끝난 뒤 오브 줄
         ring = randRing();
         hazard(ring, rnd(0.45, 0.7 + 0.3 * d));
         n = 1 + Math.floor(Math.random() * 3);
-        for (k = 0; k < n; k++) placeOrb(1 - ring);
+        for (k = 0; k < n && !s.full; k++) placeOrb(1 - ring);
       } else {
         // 단일 장애물 (+ 가끔 뒤쪽 빈 공간에 오브)
         ring = randRing();
         hazard(ring, rnd(0.17, 0.27 + 0.1 * d));
         var q = Math.random();
-        if (q < 0.3) placeOrb(1 - ring);        // 그대로 있으면 먹는 오브
-        else if (q < 0.55) placeOrb(ring);      // 되돌아가야 먹는 오브
+        if (s.full) return;
+        if (q < 0.42) placeOrb(1 - ring);        // 그대로 있으면 먹는 오브
+        else if (q < 0.78) placeOrb(ring);      // 되돌아가야 먹는 오브
       }
     }
     function generate() {
       var guard = 0;
-      while (s.cursor < s.P + LOOK && guard++ < 24) pattern();
+      s.full = false;
+      while (s.cursor < s.P + LOOK && !s.full && guard++ < 24) pattern();
+      // 못 놓은 패턴은 버리고, 다음 프레임에 플레이어가 전진하면 이어서 생성 (간격 규칙은 lastEnd/lastRing으로 유지)
     }
 
     // ---------- 효과 ----------
@@ -232,7 +238,7 @@
             if (s.P > it.e + e) {
               it.done = true; it.fade = 1;
               s.score += 1; s.passed += 1;
-              call('onScore', s.score, s.combo);
+              call('onScore', s.score, s.combo, LEVEL_EVERY - (s.passed % LEVEL_EVERY));
               if (s.passed % LEVEL_EVERY === 0) { levelUp(); break; }
             } else if (s.P >= it.s - e && Math.abs(s.rv - R[it.ring]) < (th * 0.5 + pr) * 0.85) {
               die();
@@ -251,7 +257,7 @@
               burst(op.x, op.y, COLORS.orb, 12, S * 0.35, S * 0.007);
               floatText(op.x, op.y - S * 0.03, '+' + s.combo, COLORS.orb);
               play('orb', s.combo);
-              call('onScore', s.score, s.combo);
+              call('onScore', s.score, s.combo, LEVEL_EVERY - (s.passed % LEVEL_EVERY));
             } else if (s.P > it.u + (orbR + pr) / R[it.ring] + 0.05) {
               it.done = true; it.fade = 1;
               if (s.combo > 0) { s.combo = 0; call('onScore', s.score, 0); }
@@ -486,7 +492,7 @@
         s.rv = R[1];
         last = 0;
         play('start');
-        call('onScore', 0, 0);
+        call('onScore', 0, 0, LEVEL_EVERY);
         call('onModeChange', 'playing');
       },
       shift: function () {

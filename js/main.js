@@ -40,6 +40,8 @@
   };
 
   var best = parseInt(store.get(BEST_KEY, '0'), 10) || 0;
+  var curLevel = 1, toFlip = 15;
+  function renderHud() { el.level.textContent = 'LV ' + curLevel + ' · 반전까지 ' + toFlip; }
   var lastResult = null;
   var overShownAt = 0;
   el.best.textContent = best;
@@ -70,9 +72,11 @@
 
   var game = window.RingShift(canvas, {
     sfx: window.Sfx,
-    onScore: function () { /* 점수는 캔버스 코어에 표시 */ },
+    onScore: function (score, combo, left) {   // 점수는 캔버스 코어에 표시
+      if (typeof left === 'number' && left !== toFlip) { toFlip = left; renderHud(); }
+    },
     onLevel: function (lv) {
-      el.level.textContent = 'LV ' + lv;
+      curLevel = lv; renderHud();
       showBanner('LEVEL ' + lv + ' · 방향 반전!');
     },
     onModeChange: function (mode) {
@@ -97,7 +101,7 @@
 
   function startGame() {
     window.Sfx.unlock();
-    el.level.textContent = 'LV 1';
+    curLevel = 1; toFlip = 15; renderHud();
     show(null);
     game.start();
   }
