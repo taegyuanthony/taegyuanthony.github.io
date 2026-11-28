@@ -197,7 +197,8 @@
       s.shake = reduceMotion ? 0 : S * 0.03;
       s.flash = 0.45; s.flashRgb = COLORS.hazard;
       play('die');
-      if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) { /* noop */ } }
+      var ua = navigator.userActivation;
+      if (navigator.vibrate && (!ua || ua.hasBeenActive)) { try { navigator.vibrate(60); } catch (e) { /* noop */ } }
       call('onModeChange', 'dying');
     }
 
