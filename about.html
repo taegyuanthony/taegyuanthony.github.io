@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>소개 및 이용 안내 — Ring Shift</title>
+  <meta name="description" content="Ring Shift 사이트 소개, 게임 규칙, 조작법, 점수 계산 방식과 자주 묻는 질문.">
+  <link rel="canonical" href="https://example.com/about.html">
+  <meta name="theme-color" content="#07080f">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- ADSENSE_META -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Ring Shift 홈">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">RING SHIFT</span>
+    </a>
+    <a class="btn btn--ghost" href="./" style="padding:10px 16px;font-size:14px">게임하기</a>
+  </header>
+
+  <main class="doc">
+    <h1>소개 및 이용 안내</h1>
+    <p class="lead">Ring Shift는 회원가입이나 설치 없이 브라우저에서 바로 즐기는 원 버튼 캐주얼 게임입니다.</p>
+
+    <h2>사이트 소개</h2>
+    <p>짧은 쉬는 시간에도 한 판, 두 판 가볍게 즐길 수 있도록 만든 웹게임입니다. 조작은 단 하나, <b>탭(클릭)</b>뿐입니다. PC, 태블릿, 스마트폰 어디서나 같은 주소로 접속해 바로 플레이할 수 있으며 모든 기능은 무료입니다.</p>
+    <p>사이트 운영 비용은 게임 화면 아래에 표시되는 광고로 충당합니다. 광고는 게임 화면을 가리지 않는 위치에만 배치합니다.</p>
+
+    <h2>게임 규칙</h2>
+    <ol>
+      <li>빛나는 청록색 점(플레이어)은 가운데 코어 주위를 자동으로 돕니다.</li>
+      <li>화면을 탭하면 <b>안쪽 궤도 ↔ 바깥쪽 궤도</b>를 바꿉니다.</li>
+      <li><b>핑크색 장애물</b>에 닿으면 게임 오버입니다. 장애물을 하나 지나칠 때마다 1점을 얻습니다.</li>
+      <li><b>금빛 오브</b>를 먹으면 콤보가 1 오르고, 현재 콤보 수만큼 점수를 얻습니다. (최대 x9) 오브를 하나 놓치면 콤보가 0으로 돌아갑니다.</li>
+      <li>장애물 <b>15개</b>를 피할 때마다 레벨이 오르며 <b>회전 방향이 반대로</b> 바뀌고 속도가 빨라집니다. 코어 테두리의 청록색 선이 다음 레벨까지의 진행도입니다.</li>
+    </ol>
+
+    <h2>조작법</h2>
+    <table>
+      <tr><th>스마트폰·태블릿</th><td>게임 화면 아무 곳이나 탭 → 궤도 전환. 오른쪽 위 버튼으로 일시정지.</td></tr>
+      <tr><th>PC</th><td>마우스 클릭, <b>Space</b>, <b>↑</b>/<b>↓</b>, <b>W</b>/<b>S</b> → 궤도 전환<br><b>P</b> 또는 <b>Esc</b> → 일시정지 / 계속<br>게임 오버 후 <b>Enter</b> 또는 <b>Space</b> → 다시 하기</td></tr>
+      <tr><th>소리</th><td>오른쪽 위 스피커 버튼으로 켜고 끌 수 있습니다. 설정은 기기에 저장됩니다.</td></tr>
+    </table>
+
+    <h2>공략 팁</h2>
+    <ul>
+      <li>장애물이 보이면 미리 반대 궤도로 옮겨 두세요. 늦게 바꾸면 이동 중에 부딪힐 수 있습니다.</li>
+      <li>장애물 바로 뒤의 같은 궤도에 놓인 오브는 빠르게 되돌아가야 먹을 수 있는 '위험 보상'입니다.</li>
+      <li>긴 벽 장애물의 반대 궤도에는 오브가 줄지어 있어 콤보를 쌓기 좋습니다.</li>
+      <li>방향이 바뀌는 순간 잠시 화면이 비워지니 숨을 고르세요.</li>
+    </ul>
+
+    <h2>최고 기록 저장</h2>
+    <p>최고 기록과 소리 설정은 서버가 아니라 <b>사용 중인 브라우저(localStorage)</b>에 저장됩니다. 따라서 다른 기기나 다른 브라우저에서는 기록이 따로 관리되며, 브라우저의 사이트 데이터를 지우거나 시크릿 모드를 쓰면 기록이 남지 않을 수 있습니다.</p>
+
+    <h2>자주 묻는 질문</h2>
+    <h3>회원가입이 필요한가요?</h3>
+    <p>아니요. 접속하자마자 바로 플레이할 수 있습니다.</p>
+    <h3>소리가 나지 않아요.</h3>
+    <p>휴대폰이 무음 모드인지, 오른쪽 위 스피커 버튼이 꺼져 있지 않은지 확인해 주세요. 브라우저 정책상 화면을 한 번 탭한 뒤부터 소리가 납니다.</p>
+    <h3>게임이 끊기거나 느려요.</h3>
+    <p>다른 탭이나 앱을 닫고 다시 시도해 보세요. 브라우저의 절전 모드가 켜져 있으면 화면 갱신 속도가 낮아질 수 있습니다.</p>
+
+    <h2>문의</h2>
+    <p>오류 제보나 제안은 <a href="mailto:contact@example.com">contact@example.com</a> 으로 보내 주세요.</p>
+
+    <a class="back" href="./">← 게임으로 돌아가기</a>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="사이트 정보">
+      <a href="about.html">소개 · 이용 안내</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p>© 2026 Ring Shift.</p>
+  </footer>
+</body>
+</html>

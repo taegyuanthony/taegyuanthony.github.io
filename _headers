@@ -1,0 +1,9 @@
+# Cloudflare Pages / Netlify 용 응답 헤더 설정 (Vercel은 vercel.json 사용)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+/ads.txt
+  Content-Type: text/plain; charset=utf-8

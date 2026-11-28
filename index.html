@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ring Shift — 탭 한 번으로 궤도를 바꾸는 네온 게임</title>
+  <meta name="description" content="회원가입 없이 바로 즐기는 무료 웹게임. 탭 한 번으로 안쪽·바깥쪽 궤도를 오가며 장애물을 피하고 오브를 모으세요. PC와 모바일 모두 지원.">
+  <link rel="canonical" href="https://example.com/">
+  <meta name="theme-color" content="#07080f">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ring Shift">
+  <meta property="og:title" content="Ring Shift — 탭 한 번으로 궤도를 바꾸는 네온 게임">
+  <meta property="og:description" content="두 개의 궤도, 한 번의 탭. 내 최고 기록을 깨 보세요.">
+  <meta property="og:url" content="https://example.com/">
+  <meta property="og:image" content="https://example.com/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <!-- ADSENSE_META -->
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#stage">게임으로 바로가기</a>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Ring Shift 홈">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">RING SHIFT</span>
+    </a>
+    <div class="header-actions">
+      <div class="chip" title="이 기기에 저장된 최고 기록">
+        <span class="chip__label">BEST</span>
+        <span class="chip__value" id="best-score">0</span>
+      </div>
+      <button class="icon-btn" id="btn-mute" type="button" aria-label="소리 끄기" aria-pressed="false">
+        <svg class="ico-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="game-section" aria-label="게임">
+      <div class="stage" id="stage">
+        <canvas id="game" aria-label="Ring Shift 게임 화면" role="img"></canvas>
+
+        <div class="hud" aria-hidden="true">
+          <span class="hud__pill" id="hud-level">LV 1</span>
+        </div>
+        <button class="hud-btn" id="btn-pause" type="button" aria-label="일시정지" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        </button>
+        <div class="level-banner" id="level-banner" aria-live="polite"></div>
+
+        <!-- 시작 화면 -->
+        <div class="overlay show" id="screen-start" aria-hidden="false">
+          <div class="panel">
+            <p class="eyebrow">ONE-TAP ORBIT GAME</p>
+            <h1 class="title">RING<span>SHIFT</span></h1>
+            <ul class="rules">
+              <li><span class="dot dot--cyan"></span><b>탭</b>하면 궤도가 바뀝니다</li>
+              <li><span class="dot dot--pink"></span>핑크 장애물은 <b>피하고</b></li>
+              <li><span class="dot dot--gold"></span>금빛 오브는 <b>모으세요</b></li>
+            </ul>
+            <button class="btn btn--primary" id="btn-start" type="button">게임 시작</button>
+            <p class="keys">PC: 클릭 · <kbd>Space</kbd> · <kbd>↑</kbd><kbd>↓</kbd> &nbsp;|&nbsp; 일시정지 <kbd>P</kbd></p>
+          </div>
+        </div>
+
+        <!-- 일시정지 -->
+        <div class="overlay" id="screen-pause" aria-hidden="true">
+          <div class="panel panel--compact">
+            <p class="eyebrow">PAUSED</p>
+            <h2 class="title title--sm">일시정지</h2>
+            <button class="btn btn--primary" id="btn-resume" type="button">계속하기</button>
+          </div>
+        </div>
+
+        <!-- 게임 오버 -->
+        <div class="overlay" id="screen-over" aria-hidden="true">
+          <div class="panel">
+            <p class="eyebrow">GAME OVER</p>
+            <div class="final">
+              <span class="final__score" id="final-score">0</span>
+              <span class="badge" id="new-best" hidden>NEW BEST!</span>
+            </div>
+            <p class="final__best">최고 기록 <b id="final-best">0</b></p>
+            <dl class="stats">
+              <div><dt>회피</dt><dd id="stat-passed">0</dd></div>
+              <div><dt>오브</dt><dd id="stat-orbs">0</dd></div>
+              <div><dt>레벨</dt><dd id="stat-level">1</dd></div>
+              <div><dt>최대 콤보</dt><dd id="stat-combo">x0</dd></div>
+            </dl>
+            <div class="btn-row">
+              <button class="btn btn--primary" id="btn-restart" type="button">다시 하기</button>
+              <button class="btn btn--ghost" id="btn-share" type="button">기록 공유</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+      <p class="hint">화면 아무 곳이나 탭 · 15개를 피할 때마다 회전 방향이 뒤집힙니다</p>
+    </section>
+
+    <!-- 광고 영역: 게임 화면과 충분히 떨어뜨려 실수로 누르지 않도록 배치 -->
+    <section class="ad-wrap" aria-label="광고">
+      <span class="ad-label">광고</span>
+      <div class="ad-slot" data-ad-key="belowGame"></div>
+    </section>
+
+    <section class="info" aria-labelledby="how-title">
+      <h2 id="how-title">게임 방법</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="card__icon card__icon--cyan" aria-hidden="true">01</div>
+          <h3>궤도 전환</h3>
+          <p>빛나는 점은 코어 주위를 계속 돕니다. 화면을 탭하거나 스페이스바를 누르면 안쪽·바깥쪽 궤도를 오갑니다.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon card__icon--pink" aria-hidden="true">02</div>
+          <h3>피하고 모으기</h3>
+          <p>핑크 장애물을 하나 피할 때마다 1점. 금빛 오브는 연속으로 먹을수록 콤보가 올라 더 많은 점수를 줍니다.</p>
+        </article>
+        <article class="card">
+          <div class="card__icon card__icon--gold" aria-hidden="true">03</div>
+          <h3>방향 반전</h3>
+          <p>장애물 15개를 피하면 레벨업! 회전 방향이 뒤집히고 속도가 빨라집니다. 코어 테두리가 다음 레벨까지의 진행도입니다.</p>
+        </article>
+      </div>
+      <p class="info__more"><a href="about.html">사이트 소개 및 자세한 이용 안내 →</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="사이트 정보">
+      <a href="about.html">소개 · 이용 안내</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p>© 2026 Ring Shift. 회원가입 없이 무료로 즐기는 웹게임.</p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/ads.js"></script>
+</body>
+</html>
