@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://taegyuanthony.github.io/sitemap.xml
+Sitemap: https://ring-shift.github.io/sitemap.xml

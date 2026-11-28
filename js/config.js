@@ -12,7 +12,7 @@
 window.SITE_CONFIG = {
   siteName: 'Ring Shift',
   // 배포 후 실제 주소로 바꾸세요. 예) https://ring-shift.pages.dev 또는 https://내도메인.com
-  siteUrl: 'https://taegyuanthony.github.io',
+  siteUrl: 'https://ring-shift.github.io',
   contactEmail: 'contact@example.com',
 
   // 설문 응답을 받는 곳 (Netlify Forms). 사이트를 어디에 올리든 이 주소로 보내면
