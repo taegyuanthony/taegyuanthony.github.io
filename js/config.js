@@ -12,7 +12,7 @@
 window.SITE_CONFIG = {
   siteName: 'Ring Shift',
   // 배포 후 실제 주소로 바꾸세요. 예) https://ring-shift.pages.dev 또는 https://내도메인.com
-  siteUrl: 'https://example.com',
+  siteUrl: 'https://ring-shift.netlify.app',
   contactEmail: 'contact@example.com',
 
   ads: {
