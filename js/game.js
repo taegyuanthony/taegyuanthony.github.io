@@ -91,14 +91,18 @@
     }
     function ext(ring) { return (th * 0.5 + pr * 0.85) / R[ring]; }
     function minSwitchGap() {
-      var reaction = 0.42 - 0.14 * diff();      // 반응 시간(초)
-      return ext(0) + ext(1) + omega() * 1.12 * reaction;
+      // 사람이 보고 탭하는 데 필요한 시간(초). 처음 0.55초 → 최고 난이도 0.38초
+      var reaction = 0.55 - 0.17 * diff();
+      return ext(0) + ext(1) + omega() * 1.1 * reaction;
     }
+    // 오브와 장애물이 화면에서 겹쳐 보이지 않도록 두는 여유(빛 번짐 포함)
+    function orbClear(ring) { return (orbR * 3 + th * 1.4) / R[ring] + 0.06; }
 
     // u(진행 각도) → 화면 각도
     function angleOf(u) { return s.flipTheta + s.dir * (u - s.flipP); }
 
     // ---------- 패턴 생성 (항상 피할 수 있도록 간격 보장) ----------
+    // s.lastRing: -1 = 제약 없음, 0/1 = 직전 장애물 궤도, -2 = 직전이 오브(어느 궤도든 전환 여유 필요)
     function hazard(ring, hw) {
       var gap = (s.lastRing === -1 || s.lastRing === ring) ? 0.12 : minSwitchGap();
       var start = Math.max(s.cursor, s.lastEnd + gap);
@@ -108,16 +112,16 @@
       s.lastRing = ring;
       return item;
     }
-    function orb(ring, u) {
+    // 오브는 장애물이 없는 빈 구간에만 놓는다. (양쪽 궤도 모두 여유 확보)
+    function placeOrb(ring) {
+      var clr = Math.max(orbClear(0), orbClear(1));
+      var needSwitch = s.lastRing === ring;   // 직전 장애물과 같은 궤도면 되돌아가야 함
+      var lead = needSwitch ? Math.max(clr, minSwitchGap() - ext(ring)) : clr;
+      var u = Math.max(s.cursor, s.lastEnd) + lead + rnd(0, 0.12);
       s.items.push({ type: 'orb', ring: ring, u: u, born: clock, done: false, fade: 1 });
-    }
-    function riskOrb(ring) {
-      // 장애물 바로 뒤, 같은 궤도 → 빠르게 되돌아가야 먹을 수 있음
-      var u = s.lastEnd + ext(ring) + (orbR + pr) / R[ring] + rnd(0.1, 0.22);
-      orb(ring, u);
-      s.lastRing = 1 - ring; // 플레이어가 ring 위에 있게 되므로 '반대 궤도 장애물'처럼 취급
-      s.lastEnd = u + (orbR + pr) / R[ring];
-      s.cursor = Math.max(s.cursor, s.lastEnd);
+      // 오브는 선택 사항 → 플레이어가 어느 궤도에 있든 다음 장애물까지 전환 여유를 준다
+      s.lastEnd = s.cursor = u + clr;
+      s.lastRing = -2;
     }
     function randRing() { return Math.random() < 0.5 ? 0 : 1; }
 
@@ -125,26 +129,26 @@
       var d = diff();
       s.cursor += rnd(0.35, 0.95) * (1 - 0.55 * d);
       var r = Math.random();
-      var ring, h, n, k;
+      var ring, n, k;
       if (d > 0.12 && r < 0.12 + 0.2 * d) {
         // 지그재그
         ring = randRing();
         n = 2 + Math.floor(Math.random() * (2 + d * 2));
         for (k = 0; k < n; k++) { hazard(ring, rnd(0.15, 0.23)); ring = 1 - ring; }
-        if (Math.random() < 0.5) riskOrb(1 - ring);
+        if (Math.random() < 0.5) placeOrb(randRing());
       } else if (d > 0.22 && r < 0.45) {
-        // 긴 벽 + 안전 궤도의 오브 줄
+        // 긴 벽 → 끝난 뒤 오브 줄
         ring = randRing();
-        h = hazard(ring, rnd(0.45, 0.7 + 0.3 * d));
-        n = 2 + Math.floor(Math.random() * 2);
-        for (k = 1; k <= n; k++) orb(1 - ring, h.s + (h.e - h.s) * k / (n + 1));
+        hazard(ring, rnd(0.45, 0.7 + 0.3 * d));
+        n = 1 + Math.floor(Math.random() * 3);
+        for (k = 0; k < n; k++) placeOrb(1 - ring);
       } else {
-        // 단일 장애물
+        // 단일 장애물 (+ 가끔 뒤쪽 빈 공간에 오브)
         ring = randRing();
-        h = hazard(ring, rnd(0.17, 0.27 + 0.1 * d));
+        hazard(ring, rnd(0.17, 0.27 + 0.1 * d));
         var q = Math.random();
-        if (q < 0.35) orb(1 - ring, (h.s + h.e) / 2);
-        else if (q < 0.62) riskOrb(ring);
+        if (q < 0.3) placeOrb(1 - ring);        // 그대로 있으면 먹는 오브
+        else if (q < 0.55) placeOrb(ring);      // 되돌아가야 먹는 오브
       }
     }
     function generate() {
