@@ -12,8 +12,12 @@
 window.SITE_CONFIG = {
   siteName: 'Ring Shift',
   // 배포 후 실제 주소로 바꾸세요. 예) https://ring-shift.pages.dev 또는 https://내도메인.com
-  siteUrl: 'https://ring-shift.netlify.app',
+  siteUrl: 'https://taegyuanthony.github.io',
   contactEmail: 'contact@example.com',
+
+  // 설문 응답을 받는 곳 (Netlify Forms). 사이트를 어디에 올리든 이 주소로 보내면
+  // Netlify 계정의 Forms 목록과 알림 이메일로 들어옵니다.
+  surveyEndpoint: 'https://ring-shift.netlify.app/',
 
   ads: {
     // true 로 바꾸면 AdSense 스크립트를 불러옵니다.

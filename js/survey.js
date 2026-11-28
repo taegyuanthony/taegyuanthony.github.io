@@ -31,12 +31,16 @@
     btn.disabled = true;
     status.textContent = '보내는 중…';
     var body = new URLSearchParams(new FormData(form)).toString();
-    fetch('/', {
+    var cfg = window.SITE_CONFIG || {};
+    var endpoint = cfg.surveyEndpoint || '/';
+    var sameOrigin = endpoint === '/' || endpoint.indexOf(location.origin) === 0;
+    fetch(sameOrigin ? '/' : endpoint, {
       method: 'POST',
+      mode: sameOrigin ? 'same-origin' : 'no-cors',   // 다른 주소로 보낼 때는 응답을 읽을 수 없음(전송은 됨)
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body
     }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (sameOrigin && !res.ok) throw new Error('HTTP ' + res.status);
       status.textContent = '';
       showThanks();
     }).catch(function () {
